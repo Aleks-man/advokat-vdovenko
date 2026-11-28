@@ -1,4 +1,4 @@
-import { AccordionItem } from '@/components/AccordionItem/AccordionItem'
+import { AccordionItem } from '@/components/ui/AccordionItem/AccordionItem'
 import { faqItems } from '../../data/faq'
 
 import './FaqSection.css'

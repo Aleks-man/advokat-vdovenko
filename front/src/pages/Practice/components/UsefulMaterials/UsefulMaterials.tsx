@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { AccordionItem } from '@/components/AccordionItem/AccordionItem'
+import { AccordionItem } from '@/components/ui/AccordionItem/AccordionItem'
 import { usefulMaterials } from '@/data/usefulMaterials'
 import './UsefulMaterials.css'
 

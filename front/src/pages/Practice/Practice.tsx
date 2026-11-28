@@ -3,7 +3,7 @@ import { PracticeStage } from './components/PracticeStage/PracticeStage'
 import { ContactCallout } from '@/components/contact/ContactCallout/ContactCallout'
 import { practiceAreas } from '@/data/practice'
 import { UsefulMaterials } from './components/UsefulMaterials/UsefulMaterials'
-import { PageIntro } from '@/components/PageIntro/PageIntro'
+import { PageIntro } from '@/components/ui/PageIntro/PageIntro'
 import { SectionBackground } from '@/components/SectionBackground/SectionBackground'
 import './Practice.css'
 
