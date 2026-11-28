@@ -2,7 +2,7 @@ import { attorney } from '@/data/attorney'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { site } from '@/data/site'
 import { MessengerLinks } from '@/components/contact/MessengerLinks/MessengerLinks'
-import { Brand } from '../Brand/Brand'
+import { Brand } from '@/components/Brand/Brand'
 import { contactLinks } from '@/data/contacts'
 import './Footer.css'
 export function Footer() {
