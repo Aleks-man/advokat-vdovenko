@@ -9,7 +9,7 @@ for (const width of widths) {
   test('page spacing and containment at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    for (const route of ['/', '/practice', '/about', '/contacts']) {
+    for (const route of ['/', '/уголовная-защита', '/обо-мне', '/контакты']) {
       await page.goto(route)
       await page.evaluate(() => document.fonts.ready)
       expect(
@@ -65,9 +65,9 @@ for (const width of widths) {
           )
         expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(1)
       }
-      if (route === '/about' || route === '/practice') {
+      if (route === '/обо-мне' || route === '/уголовная-защита') {
         const offset = await page
-          .locator(route === '/about' ? '.faq' : '.useful-materials-list')
+          .locator(route === '/обо-мне' ? '.faq' : '.useful-materials-list')
           .evaluate((element) => {
             const heading = element.previousElementSibling!.querySelector('h2')!
             return Math.abs(
@@ -76,7 +76,7 @@ for (const width of widths) {
           })
         expect(offset, 'Question list aligns with its heading').toBeLessThan(1)
       }
-      if (route === '/practice') {
+      if (route === '/уголовная-защита') {
         const heading = await page.locator('.page-intro h1').boundingBox()
         const stage = await page.locator('.practice-stage').first().boundingBox()
         expect(Math.abs(heading!.x - stage!.x)).toBeLessThan(1)

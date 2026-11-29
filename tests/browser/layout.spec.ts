@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('wide screens keep sections on the same centered grid', async ({ page }) => {
   for (const width of [1920, 2560]) {
     await page.setViewportSize({ width, height: 1080 })
-    for (const path of ['/', '/practice', '/about', '/contacts']) {
+    for (const path of ['/', '/уголовная-защита', '/обо-мне', '/контакты']) {
       await page.goto(path)
       const header = await page.locator('.header-inner').boundingBox()
       expect(header).not.toBeNull()
@@ -17,7 +17,7 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
       }
       if (width === 1920 && path !== '/') {
         const intro = await page
-          .locator(path === '/about' ? '.about' : '.page-intro-panel')
+          .locator(path === '/обо-мне' ? '.about' : '.page-intro-panel')
           .boundingBox()
         const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
         expect(heading!.x - intro!.x).toBeGreaterThanOrEqual(18)
@@ -43,7 +43,7 @@ test('decorative backgrounds leave no empty area below the footer', async ({ pag
     [320, 844],
   ]) {
     await page.setViewportSize({ width, height })
-    for (const path of ['/practice', '/about', '/contacts']) {
+    for (const path of ['/уголовная-защита', '/обо-мне', '/контакты']) {
       await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
       const layout = await page.evaluate(() => ({

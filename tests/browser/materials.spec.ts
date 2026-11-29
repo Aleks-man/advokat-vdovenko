@@ -6,7 +6,7 @@ test('useful materials expand on practice page without adding navigation items',
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/practice')
+    await page.goto('/уголовная-защита')
     const materials = page.locator('.useful-materials')
     await expect(materials.locator('.accordion-item')).toHaveCount(3)
     await expect(page.locator('#main-navigation .navigation-links > a')).toHaveCount(4)
@@ -44,7 +44,7 @@ test('material links open the selected note on navigation, reload and history ch
     await expect(page).toHaveURL('/')
     await page.goForward()
     await expect(note.getByRole('region')).toBeVisible()
-    await page.goto('/practice#material-help-for-relative')
+    await page.goto('/уголовная-защита#material-help-for-relative')
     await expect(page.locator('#material-help-for-relative').getByRole('region')).toBeVisible()
     await expect(note.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   }

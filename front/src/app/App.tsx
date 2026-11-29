@@ -1,6 +1,6 @@
 import { routes, legacyRoutes } from '@/app/routes'
 import { PageScrollbar } from '@/components/layout/PageScrollbar/PageScrollbar'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from '@/components/layout/Header/Header'
 import { Footer } from '@/components/layout/Footer/Footer'
 import { Home } from '@/pages/Home/Home'
@@ -22,10 +22,9 @@ export function App() {
           <Route path={routes.home.path} element={<Home />} />
           <Route path={routes.practice.path} element={<Practice />} />
           <Route path={routes.about.path} element={<AboutPage />} />
-          <Route
-            path={legacyRoutes.approach}
-            element={<Navigate to={routes.about.path} replace />}
-          />
+          {legacyRoutes.map((route) => (
+            <Route key={route.path} path={route.path} element={<LegacyRedirect to={route.to} />} />
+          ))}
           <Route path={routes.contacts.path} element={<Contacts />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -34,4 +33,9 @@ export function App() {
       <PageScrollbar />
     </>
   )
+}
+
+function LegacyRedirect({ to }: { to: string }) {
+  const { search, hash } = useLocation()
+  return <Navigate to={{ pathname: to, search, hash }} replace />
 }

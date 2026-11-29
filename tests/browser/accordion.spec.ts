@@ -42,7 +42,7 @@ test('FAQ animates both directions and supports keyboard and rapid toggles', asy
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.goto('/about')
+    await page.goto('/обо-мне')
     await page.evaluate(() => document.fonts.ready)
     const item = page.locator('.accordion-item').first()
     const trigger = item.getByRole('button')
@@ -86,7 +86,7 @@ test('FAQ animates both directions and supports keyboard and rapid toggles', asy
 
 test('FAQ opens the selected answer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/about')
+  await page.goto('/обо-мне')
   await page.getByText('Можно ли заранее узнать стоимость?').click()
   await expect(
     page.getByRole('region', { name: 'Можно ли заранее узнать стоимость?' }),

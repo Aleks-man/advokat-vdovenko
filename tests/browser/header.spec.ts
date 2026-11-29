@@ -31,7 +31,7 @@ test('header compacts on all screens without shifting page content', async ({ pa
         .getByRole('navigation', { name: 'Основная навигация' })
         .getByRole('link', { name: 'Контакты', exact: true })
         .click()
-      await expect(page).toHaveURL('/contacts')
+      await expect(page).toHaveURL('/контакты')
       await expect(mark).toBeVisible()
     } else {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))

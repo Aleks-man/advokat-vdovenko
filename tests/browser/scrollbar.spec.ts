@@ -36,7 +36,7 @@ test('overlay scrollbar preserves width, fades and supports dragging and keyboar
   await expect(page.locator('.page-scrollbar-thumb')).toHaveCSS('box-shadow', 'none')
   await scrollbar.press('Home')
   await expect(scrollbar).toHaveAttribute('aria-valuenow', '0')
-  for (const route of ['/practice', '/about', '/contacts']) {
+  for (const route of ['/уголовная-защита', '/обо-мне', '/контакты']) {
     await page.goto(route)
     await expect(scrollbar).toHaveAttribute('aria-valuenow', '0')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280)

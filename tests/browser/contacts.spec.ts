@@ -4,7 +4,7 @@ import { site } from '../../front/src/data/site'
 test('contact details and footer expose phone and messenger links', async ({ page }) => {
   const phoneDigits = site.phone.match(/\d/g)!.join('')
   const internationalPhone = `+${phoneDigits}`
-  await page.goto('/contacts')
+  await page.goto('/контакты')
   await expect(page.locator('.contact-details a[href^="tel:"]')).toHaveAttribute(
     'href',
     `tel:${internationalPhone}`,
@@ -28,7 +28,7 @@ test('contact details and footer expose phone and messenger links', async ({ pag
 
 test('mobile phone and messengers are visible before scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/contacts')
+  await page.goto('/контакты')
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.contact-phone')).toBeInViewport()
   for (const link of await page.locator('.contact-details .messenger-link').all()) {

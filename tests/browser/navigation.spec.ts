@@ -85,8 +85,8 @@ test('mobile menu dismisses outside and with Escape, and resets after desktop re
     await page.locator('.home-practice h2').click()
     await expect(nav).toBeHidden()
     await toggle.click()
-    await nav.locator('a[href="/contacts"]').click()
-    await expect(page).toHaveURL('/contacts')
+    await nav.locator('a[href="/контакты"]').click()
+    await expect(page).toHaveURL('/контакты')
     await expect(nav).toBeHidden()
 
     await toggle.click()

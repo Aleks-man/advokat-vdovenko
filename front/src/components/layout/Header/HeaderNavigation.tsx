@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, matchRoutes, useLocation } from 'react-router-dom'
 import { Phone } from 'lucide-react'
 import { MessengerLinks } from '@/components/contact/MessengerLinks/MessengerLinks'
 import { site } from '@/data/site'
@@ -14,6 +14,8 @@ type HeaderNavigationProps = {
 }
 
 export function HeaderNavigation({ open, navigationRef, close }: HeaderNavigationProps) {
+  const { pathname } = useLocation()
+  const activePath = matchRoutes(navigation, pathname)?.[0]?.route.path
   return (
     <nav
       ref={navigationRef}
@@ -24,9 +26,15 @@ export function HeaderNavigation({ open, navigationRef, close }: HeaderNavigatio
       <div className="navigation-panel">
         <div className="navigation-links">
           {navigation.map((item) => (
-            <NavLink key={item.path} to={item.path} end onClick={close}>
+            <Link
+              key={item.path}
+              to={item.path}
+              className={activePath === item.path ? 'active' : undefined}
+              aria-current={activePath === item.path ? 'page' : undefined}
+              onClick={close}
+            >
               {item.label}
-            </NavLink>
+            </Link>
           ))}
           <span className="navigation-indicator" aria-hidden="true" />
           <div className="navigation-contacts">
