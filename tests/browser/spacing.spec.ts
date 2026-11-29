@@ -83,7 +83,7 @@ for (const width of widths) {
       }
       if ([320, 390, 768, 1440].includes(width)) {
         await page.screenshot({
-          path: 'artifacts/spacing-' + (route.slice(1) || 'home') + '-' + width + '.png',
+          path: 'artifacts/current/spacing-' + (route.slice(1) || 'home') + '-' + width + '.png',
           fullPage: true,
         })
       }

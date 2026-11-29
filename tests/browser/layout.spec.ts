@@ -23,7 +23,7 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
         expect(heading!.x - intro!.x).toBeGreaterThanOrEqual(18)
         await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
-          path: `artifacts/${path.slice(1)}-wide.png`,
+          path: `artifacts/current/${path.slice(1)}-wide.png`,
           fullPage: true,
         })
       }
@@ -31,7 +31,7 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
     if (width === 1920) {
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
-      await page.screenshot({ path: 'artifacts/home-wide.png', fullPage: true })
+      await page.screenshot({ path: 'artifacts/current/home-wide.png', fullPage: true })
     }
   }
 })

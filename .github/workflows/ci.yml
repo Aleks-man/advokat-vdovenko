@@ -80,6 +80,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            artifacts/
+            artifacts/current/
           retention-days: 7
           if-no-files-found: ignore

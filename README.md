@@ -52,7 +52,7 @@ npm run dev
 | `npm run format`       | Исправляет форматирование            |
 
 Браузерные тесты — в `tests/browser/`. Если Chrome не установлен: `npx playwright install chrome`.
-Скриншоты — в `artifacts/`, отчёты и трассировки — в `playwright-report/` и `test-results/`. Эти папки не коммитятся.
+Свежие скриншоты тестов — в `artifacts/current/`, старые варианты — в `artifacts/archive/`. Отчёты и трассировки — в `playwright-report/` и `test-results/`. Эти папки не коммитятся.
 CI — `.github/workflows/ci.yml`: проверки при push и pull request, отчёты об ошибках хранятся 7 дней.
 
 ## Бэкенд
