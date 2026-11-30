@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc && vite build",
-    "typecheck": "tsc --noEmit"
+    "build": "tsc && tsc --project tsconfig.node.json && vite build",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.node.json"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",

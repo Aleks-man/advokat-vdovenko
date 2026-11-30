@@ -45,6 +45,9 @@ jobs:
       - name: Build workspaces
         run: npm run build
 
+      - name: Check built page metadata
+        run: npm run test:metadata
+
   browser-tests:
     name: Browser tests
     runs-on: ubuntu-latest

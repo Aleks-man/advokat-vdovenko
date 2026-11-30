@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "test:browser": "playwright test",
     "typecheck:browser": "tsc --project tests/browser/tsconfig.json",
-    "lint": "eslint front/src --max-warnings 0"
+    "lint": "eslint front/src --max-warnings 0",
+    "test:metadata": "node --test tests/metadata/pages.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

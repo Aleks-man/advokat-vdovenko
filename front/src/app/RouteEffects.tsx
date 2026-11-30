@@ -1,5 +1,5 @@
 import { routes, legacyRoutes } from '@/app/routes'
-import { attorney } from '@/data/attorney'
+import { updatePageMetadata } from './pageMetadata'
 import { useEffect, useRef } from 'react'
 import { matchRoutes, useLocation } from 'react-router-dom'
 export function RouteEffects() {
@@ -12,7 +12,7 @@ export function RouteEffects() {
       previousLocation.current !== null &&
       (previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash)
     previousLocation.current = { pathname, hash }
-    document.title = `${route?.title ?? 'Страница не найдена'} · ${attorney.name}`
+    updatePageMetadata(route)
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     } else {

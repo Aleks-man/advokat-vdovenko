@@ -1,10 +1,10 @@
 import portrait from '@/assets/about-portrait.webp'
+import { identity } from './identity'
 
 const practiceStartYear = 2014
 
 export const attorney = {
-  name: 'Константин Вдовенко',
-  profession: 'Адвокат по уголовным делам',
+  ...identity,
   educationYear: 2012,
   practiceSince: `С ${practiceStartYear} года`,
   region: {
