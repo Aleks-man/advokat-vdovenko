@@ -1,4 +1,5 @@
 .document-help {
+  --document-image: none;
   --document-wash: linear-gradient(
     90deg,
     rgb(var(--surface-document-rgb) / 94%) 0%,
@@ -11,6 +12,9 @@
   overflow: hidden;
   padding: var(--panel-space) var(--panel-inset);
 }
+.document-help[data-background-ready] {
+  --document-image: url('../../../../assets/document-folio.webp');
+}
 .document-help::before {
   content: '';
   position: absolute;
@@ -18,7 +22,7 @@
   width: 100%;
   height: 100%;
   z-index: -1;
-  background-image: var(--document-wash), url('../../../../assets/document-folio.webp');
+  background-image: var(--document-wash), var(--document-image);
   background-position: center right;
   background-size:
     100% 100%,
@@ -94,7 +98,7 @@
         transparent 78%,
         rgb(var(--surface-document-rgb))
       ),
-      url('../../../../assets/document-folio.webp');
+      var(--document-image);
     background-size:
       100% 100%,
       100% 320px,

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { routes } from '@/app/routes'
 import { Link } from 'react-router-dom'
 import './DocumentHelp.css'
@@ -17,8 +18,36 @@ const documentQuestions = [
 ]
 
 export function DocumentHelp() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [backgroundReady, setBackgroundReady] = useState(false)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setBackgroundReady(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setBackgroundReady(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section className="container document-help" aria-labelledby="document-help-title">
+    <section
+      ref={sectionRef}
+      className="container document-help"
+      data-background-ready={backgroundReady || undefined}
+      aria-labelledby="document-help-title"
+    >
       <div className="document-help-content">
         <h2 id="document-help-title">Вам пришёл документ?</h2>
         <p className="document-help-lead">
