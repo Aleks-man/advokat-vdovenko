@@ -34,5 +34,8 @@ test('mobile phone and messengers are visible before scrolling', async ({ page }
   for (const link of await page.locator('.contact-details .messenger-link').all()) {
     await expect(link).toBeInViewport()
   }
-  await page.screenshot({ path: 'artifacts/current/contacts-mobile.png', fullPage: true })
+  await page.screenshot({
+    path: 'artifacts/current/' + test.info().project.name + '/contacts-mobile.png',
+    fullPage: true,
+  })
 })

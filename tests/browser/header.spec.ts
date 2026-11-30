@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test'
 
 test('header compacts on all screens without shifting page content', async ({ page }) => {
+  test.setTimeout(60000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const width of [1280, 1024, 961, 960, 840, 768, 721, 720, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
     await page.evaluate(() => document.fonts.ready)
     const header = page.locator('header')
     const mark = header.locator('.brand-mark')
@@ -40,6 +42,7 @@ test('header compacts on all screens without shifting page content', async ({ pa
   }
   await page.setViewportSize({ width: 1280, height: 844 })
   await page.goto('/')
+  await page.getByRole('heading', { level: 1 }).waitFor()
   await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }))
   await expect(page.locator('header .brand-mark')).toBeHidden()
   await page.setViewportSize({ width: 768, height: 844 })
@@ -55,6 +58,7 @@ test('header content and hero share exact horizontal edges while scrolling', asy
   for (const width of [320, 390, 789, 960, 961, 1024, 1280, 1365, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
     for (const scroll of [0, 180]) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), scroll)
       const header = await page.locator('.header-inner').boundingBox()

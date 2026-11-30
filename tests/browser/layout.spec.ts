@@ -5,6 +5,7 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
     await page.setViewportSize({ width, height: 1080 })
     for (const path of ['/', '/уголовная-защита', '/обо-мне', '/контакты']) {
       await page.goto(path)
+      await page.locator('footer').waitFor()
       const header = await page.locator('.header-inner').boundingBox()
       expect(header).not.toBeNull()
       expect(header!.width).toBeLessThanOrEqual(1320)
@@ -23,7 +24,7 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
         expect(heading!.x - intro!.x).toBeGreaterThanOrEqual(18)
         await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
-          path: `artifacts/current/${path.slice(1)}-wide.png`,
+          path: `artifacts/current/${test.info().project.name}/${path.slice(1)}-wide.png`,
           fullPage: true,
         })
       }
@@ -31,7 +32,10 @@ test('wide screens keep sections on the same centered grid', async ({ page }) =>
     if (width === 1920) {
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
-      await page.screenshot({ path: 'artifacts/current/home-wide.png', fullPage: true })
+      await page.screenshot({
+        path: 'artifacts/current/' + test.info().project.name + '/home-wide.png',
+        fullPage: true,
+      })
     }
   }
 })
@@ -45,6 +49,7 @@ test('decorative backgrounds leave no empty area below the footer', async ({ pag
     await page.setViewportSize({ width, height })
     for (const path of ['/уголовная-защита', '/обо-мне', '/контакты']) {
       await page.goto(path)
+      await page.locator('footer').waitFor()
       await page.evaluate(() => document.fonts.ready)
       const layout = await page.evaluate(() => ({
         pageBottom: document.documentElement.scrollHeight,

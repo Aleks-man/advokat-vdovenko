@@ -41,19 +41,22 @@ npm run dev
 
 ## Проверки
 
-| Команда                | Что проверяет                        |
-| ---------------------- | ------------------------------------ |
-| `npm run lint`         | Фронтенд и правила React Hooks       |
-| `npm run typecheck`    | Типы приложений и тестов             |
-| `npm test`             | API                                  |
-| `npm run test:browser` | Страницы и поведение в Google Chrome |
-| `npm run build`        | Сборку фронтенда и бэкенда           |
-| `npm run format:check` | Форматирование                       |
-| `npm run format`       | Исправляет форматирование            |
+| Команда                | Что проверяет                       |
+| ---------------------- | ----------------------------------- |
+| `npm run lint`         | Фронтенд и правила React Hooks      |
+| `npm run typecheck`    | Типы приложений и тестов            |
+| `npm test`             | API                                 |
+| `npm run test:browser` | Страницы в Chrome, Firefox и WebKit |
+| `npm run build`        | Сборку фронтенда и бэкенда          |
+| `npm run format:check` | Форматирование                      |
+| `npm run format`       | Исправляет форматирование           |
 
-Браузерные тесты — в `tests/browser/`. Если Chrome не установлен: `npx playwright install chrome`.
-Свежие скриншоты тестов — в `artifacts/current/`, старые варианты — в `artifacts/archive/`. Отчёты и трассировки — в `playwright-report/` и `test-results/`. Эти папки не коммитятся.
-CI — `.github/workflows/ci.yml`: проверки при push и pull request, отчёты об ошибках хранятся 7 дней.
+Браузерные тесты — в `tests/browser/`. Установка тестовых браузеров: `npx playwright install chrome firefox webkit`.
+`npm run test:browser` запускает все три браузера. Один браузер: `npm run test:browser -- --project=chrome` (или `firefox`, `webkit`).
+WebKit проверяет тот же движок, что использует Safari, но не заменяет проверку в настоящем Safari.
+В WebKit на Windows пропускается проверка первого Tab: тестовый браузер не переводит фокус на ссылки. Активация ссылки перехода к содержимому проверяется; в CI на Linux проверка Tab включена.
+Свежие скриншоты тестов — в `artifacts/current/<браузер>/`, старые варианты — в `artifacts/archive/`. Отчёты и трассировки — в `playwright-report/` и `test-results/`. Эти папки не коммитятся.
+CI — `.github/workflows/ci.yml`: проверки при push и pull request, браузеры проверяются отдельными заданиями, отчёты об ошибках хранятся 7 дней.
 
 ## Бэкенд
 

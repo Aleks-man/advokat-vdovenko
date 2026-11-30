@@ -17,7 +17,10 @@ test('home page loads the local body font', async ({ page }) => {
   })
   expect(fontStatus).toEqual([true])
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await page.screenshot({ path: 'artifacts/current/home-desktop.png', fullPage: true })
+  await page.screenshot({
+    path: 'artifacts/current/' + test.info().project.name + '/home-desktop.png',
+    fullPage: true,
+  })
 })
 
 test('hero balances portrait and text across screen sizes', async ({ page }) => {
