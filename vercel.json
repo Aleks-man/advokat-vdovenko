@@ -6,6 +6,34 @@
   "outputDirectory": "front/dist",
   "rewrites": [
     {
+      "source": "/обо-мне",
+      "destination": "/обо-мне/index.html"
+    },
+    {
+      "source": "/уголовная-защита",
+      "destination": "/уголовная-защита/index.html"
+    },
+    {
+      "source": "/контакты",
+      "destination": "/контакты/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/обо-мне/index.html"
+    },
+    {
+      "source": "/practice",
+      "destination": "/уголовная-защита/index.html"
+    },
+    {
+      "source": "/contacts",
+      "destination": "/контакты/index.html"
+    },
+    {
+      "source": "/approach",
+      "destination": "/обо-мне/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
