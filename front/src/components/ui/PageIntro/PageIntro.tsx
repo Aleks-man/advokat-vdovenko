@@ -23,7 +23,7 @@ export function PageIntro({
     >
       {background && (
         <div className="page-intro-art" aria-hidden="true">
-          <img src={justice} alt="" width={1122} height={1402} fetchPriority="high" />
+          <img src={justice} alt="" width={800} height={1000} fetchPriority="high" />
         </div>
       )}
       <p className="eyebrow">{eyebrow}</p>
