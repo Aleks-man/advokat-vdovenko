@@ -68,13 +68,13 @@ test('built error HTML has 404 metadata and no canonical URL', () => {
 
 test('Vercel preserves page routes and returns 404 after checking static files', () => {
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
-  const bytes = (value) => Buffer.from(value, 'utf8').toString('latin1')
-  // Require Cyrillic case variants to match without Unicode-aware case folding.
-  const match = (path) =>
-    config.routes.find(
-      (route) =>
-        route.src && new RegExp('^' + bytes(route.src) + '$', 'i').test(bytes(decodeURI(path))),
+  // Match the percent-encoded pathname sent by the browser to the hosting router.
+  const match = (path) => {
+    const pathname = new URL(path, 'https://example.test').pathname
+    return config.routes.find(
+      (route) => route.src && new RegExp('^' + route.src + '$', 'i').test(pathname),
     )
+  }
   const aliases = [
     ['/about', pages[1][0]],
     ['/practice', pages[2][0]],
@@ -94,6 +94,8 @@ test('Vercel preserves page routes and returns 404 after checking static files',
       mixedCase,
       encodeURI(path.toUpperCase()),
       encodeURI(mixedCase) + '/',
+      encodeURI(mixedCase).replace(/%[0-9A-F]{2}/g, (byte) => byte.toLowerCase()),
+      encodeURI(mixedCase) + '/?source=case#main-content',
     ]) {
       const route = match(variant)
       assert.ok(route, 'Missing route for ' + variant)
