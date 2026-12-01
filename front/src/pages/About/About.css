@@ -45,6 +45,13 @@
 
 @media (max-width: 900px) {
   .about-atmosphere::before {
+    --about-wash: linear-gradient(
+      90deg,
+      rgb(var(--background-rgb)) 0%,
+      rgb(var(--background-rgb) / 94%) 30%,
+      rgb(var(--background-rgb) / 80%) 60%,
+      rgb(var(--background-rgb) / 48%) 100%
+    );
     top: 140px;
     width: 100%;
     height: 620px;
