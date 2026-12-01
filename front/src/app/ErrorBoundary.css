@@ -1,0 +1,13 @@
+.app-error {
+  padding-block: clamp(48px, 12vh, 128px);
+}
+
+.app-error h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.2;
+}
+
+.app-error p {
+  margin-block: 20px;
+  color: var(--muted);
+}
