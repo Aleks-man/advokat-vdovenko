@@ -12,6 +12,7 @@ body {
   font-size: var(--text-size);
   line-height: var(--text-leading);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
 }
 
 a {

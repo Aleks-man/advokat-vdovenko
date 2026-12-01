@@ -43,7 +43,7 @@
   padding-block: 4px;
   font-size: clamp(20px, 5.5vw, 28px);
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
 }
 .contact-email,
 .contact-address {
