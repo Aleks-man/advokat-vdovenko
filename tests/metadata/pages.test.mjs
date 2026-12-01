@@ -55,21 +55,50 @@ test('built social preview is a 1200 by 630 PNG', () => {
   assert.equal(png.readUInt32BE(20), 630)
 })
 
-test('Vercel serves page HTML before the SPA fallback, including old English URLs', () => {
+test('built error HTML has 404 metadata and no canonical URL', () => {
+  const html = readFileSync(new URL('404.html', dist), 'utf8')
+  assert.ok(html.includes('<title>Страница не найдена'))
+  assert.ok(!html.includes('rel="canonical"'))
+  assert.ok(!html.includes('property="og:url"'))
+  assert.ok(getMeta(html, 'description').length > 0)
+  const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)]
+  assert.ok(scripts.length > 0)
+  for (const [, source] of scripts) assert.ok(existsSync(new URL(source.slice(1), dist)))
+})
+
+test('Vercel preserves page routes and returns 404 after checking static files', () => {
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
-  for (const [path] of pages.filter(([path]) => path !== '/')) {
-    assert.ok(
-      config.rewrites.some(
-        (rewrite) => rewrite.source === path && rewrite.destination === path + '/index.html',
-      ),
+  const match = (path) =>
+    config.routes.find(
+      (route) => route.src && new RegExp('^' + route.src + '$', 'i').test(decodeURI(path)),
     )
+  const aliases = [
+    ['/about', pages[1][0]],
+    ['/practice', pages[2][0]],
+    ['/contacts', pages[3][0]],
+    ['/approach', pages[1][0]],
+  ]
+  for (const [path, target] of [...pages.slice(1).map(([path]) => [path, path]), ...aliases]) {
+    for (const variant of [path, path + '/', path.toUpperCase(), encodeURI(path)]) {
+      const route = match(variant)
+      assert.ok(route, 'Missing route for ' + variant)
+      assert.equal(route.dest, target + '/index.html')
+      assert.equal(route.status ?? 200, 200)
+      assert.ok(existsSync(new URL(route.dest.slice(1), dist)))
+    }
   }
-  for (const path of ['/about', '/practice', '/contacts', '/approach']) {
-    const rewrite = config.rewrites.find((rewrite) => rewrite.source === path)
-    assert.ok(rewrite, `Missing rewrite for ${path}`)
-    assert.ok(existsSync(new URL(rewrite.destination.slice(1), dist)))
+  const fallback = config.routes.at(-1)
+  assert.equal(fallback.status, 404)
+  assert.equal(fallback.dest, '/404.html')
+  assert.deepEqual(config.routes.at(-2), { handle: 'filesystem' })
+  for (const path of [
+    '/missing-page',
+    '/about/extra',
+    '/assets/missing.js',
+    '/nested/missing-page',
+  ]) {
+    assert.equal(match(path), fallback, path)
   }
-  assert.deepEqual(config.rewrites.at(-1), { source: '/(.*)', destination: '/index.html' })
 })
 
 test('production preview serves page-specific HTML at public URLs', async () => {
@@ -108,7 +137,15 @@ test('production preview serves page-specific HTML at public URLs', async () => 
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     assert.ok(ready, 'Preview failed to start: ' + output)
-    for (const [path, title] of pages) {
+    for (const [path, title] of pages.flatMap(([path, title]) =>
+      path === '/'
+        ? [[path, title]]
+        : [
+            [path, title],
+            [path + '/', title],
+            [path.toUpperCase(), title],
+          ],
+    )) {
       const response = await fetch(new URL(path, 'http://127.0.0.1:4174'))
       assert.equal(response.status, 200)
       const html = await response.text()
@@ -121,6 +158,21 @@ test('production preview serves page-specific HTML at public URLs', async () => 
         getMeta(await response.text(), 'og:title'),
         'Адвокат по уголовным делам · Константин Вдовенко',
       )
+    }
+    for (const path of ['/missing-page', '/nested/missing-page', '/assets/missing.js']) {
+      const response = await fetch(new URL(path, 'http://127.0.0.1:4174'))
+      assert.equal(response.status, 404, path)
+      const html = await response.text()
+      assert.ok(html.includes('<title>Страница не найдена'))
+      assert.ok(!html.includes('rel="canonical"'))
+    }
+    const head = await fetch('http://127.0.0.1:4174/missing-page', { method: 'HEAD' })
+    assert.equal(head.status, 404)
+    assert.equal(await head.text(), '')
+    for (const path of ['/favicon.svg', '/social-preview.png']) {
+      const response = await fetch(new URL(path, 'http://127.0.0.1:4174'))
+      assert.equal(response.status, 200)
+      assert.ok(response.headers.get('content-type').startsWith('image/'))
     }
   } finally {
     server.kill()

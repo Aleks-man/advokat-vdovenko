@@ -4,38 +4,42 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build -w front",
   "outputDirectory": "front/dist",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/обо-мне",
-      "destination": "/обо-мне/index.html"
+      "src": "/обо-мне/?",
+      "dest": "/обо-мне/index.html"
     },
     {
-      "source": "/уголовная-защита",
-      "destination": "/уголовная-защита/index.html"
+      "src": "/уголовная-защита/?",
+      "dest": "/уголовная-защита/index.html"
     },
     {
-      "source": "/контакты",
-      "destination": "/контакты/index.html"
+      "src": "/контакты/?",
+      "dest": "/контакты/index.html"
     },
     {
-      "source": "/about",
-      "destination": "/обо-мне/index.html"
+      "src": "/about/?",
+      "dest": "/обо-мне/index.html"
     },
     {
-      "source": "/practice",
-      "destination": "/уголовная-защита/index.html"
+      "src": "/practice/?",
+      "dest": "/уголовная-защита/index.html"
     },
     {
-      "source": "/contacts",
-      "destination": "/контакты/index.html"
+      "src": "/contacts/?",
+      "dest": "/контакты/index.html"
     },
     {
-      "source": "/approach",
-      "destination": "/обо-мне/index.html"
+      "src": "/approach/?",
+      "dest": "/обо-мне/index.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/404.html",
+      "status": 404
     }
   ]
 }

@@ -1,5 +1,5 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { resolve, sep } from 'node:path'
 import { matchRoutes } from 'react-router-dom'
 import type { Plugin } from 'vite'
 import { routes, legacyRoutes } from '../src/app/routes'
@@ -20,7 +20,11 @@ function escapeHtml(value: string) {
   })
 }
 
-function renderMetadata(html: string, page: (typeof routes)[keyof typeof routes], origin: string) {
+function renderMetadata(
+  html: string,
+  page: (typeof routes)[keyof typeof routes] | undefined,
+  origin: string,
+) {
   const metadata = getPageMetadata(page, origin)
   const tags = metadata.tags.map(
     (tag) =>
@@ -30,7 +34,9 @@ function renderMetadata(html: string, page: (typeof routes)[keyof typeof routes]
     '<!-- page-metadata:start -->',
     '<title>' + escapeHtml(metadata.title) + '</title>',
     ...tags,
-    '<link rel="canonical" href="' + escapeHtml(metadata.canonical!) + '" />',
+    ...(metadata.canonical
+      ? ['<link rel="canonical" href="' + escapeHtml(metadata.canonical) + '" />']
+      : []),
     '<!-- page-metadata:end -->',
   ].join('\n    ')
   if (!marker.test(html)) throw new Error('Missing page metadata markers in index.html')
@@ -55,18 +61,36 @@ export function pageMetadataPlugin(origin: string): Plugin {
       order: 'post',
       handler(html, context) {
         const pathname = context.originalUrl ?? context.path
-        return renderMetadata(html, resolvePage(pathname) ?? routes.home, origin)
+        return renderMetadata(html, context.server ? resolvePage(pathname) : routes.home, origin)
       },
     },
     configurePreviewServer(server) {
-      server.middlewares.use((request, _response, next) => {
+      server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url ?? '/', origin)
         const page = resolvePage(url.pathname)
         if (page) {
           url.pathname = (page.path === '/' ? '' : page.path) + '/index.html'
           request.url = url.pathname + url.search
+          next()
+          return
         }
-        next()
+        try {
+          const file = resolve(outDir, '.' + decodeURIComponent(url.pathname))
+          if (file.startsWith(outDir + sep) && (await stat(file)).isFile()) {
+            next()
+            return
+          }
+        } catch {
+          // Missing files use the same error document as unknown page URLs.
+        }
+        try {
+          const html = await readFile(resolve(outDir, '404.html'), 'utf8')
+          response.statusCode = 404
+          response.setHeader('Content-Type', 'text/html; charset=utf-8')
+          response.end(request.method === 'HEAD' ? undefined : html)
+        } catch (error) {
+          next(error)
+        }
       })
     },
     async writeBundle() {
@@ -80,6 +104,7 @@ export function pageMetadataPlugin(origin: string): Plugin {
             await writeFile(resolve(directory, 'index.html'), renderMetadata(html, page, origin))
           }),
       )
+      await writeFile(resolve(outDir, '404.html'), renderMetadata(html, undefined, origin))
     },
   }
 }
