@@ -68,9 +68,12 @@ test('built error HTML has 404 metadata and no canonical URL', () => {
 
 test('Vercel preserves page routes and returns 404 after checking static files', () => {
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
+  const bytes = (value) => Buffer.from(value, 'utf8').toString('latin1')
+  // Require Cyrillic case variants to match without Unicode-aware case folding.
   const match = (path) =>
     config.routes.find(
-      (route) => route.src && new RegExp('^' + route.src + '$', 'i').test(decodeURI(path)),
+      (route) =>
+        route.src && new RegExp('^' + bytes(route.src) + '$', 'i').test(bytes(decodeURI(path))),
     )
   const aliases = [
     ['/about', pages[1][0]],
@@ -79,10 +82,22 @@ test('Vercel preserves page routes and returns 404 after checking static files',
     ['/approach', pages[1][0]],
   ]
   for (const [path, target] of [...pages.slice(1).map(([path]) => [path, path]), ...aliases]) {
-    for (const variant of [path, path + '/', path.toUpperCase(), encodeURI(path)]) {
+    const titleCase = path.replace(/\p{L}/u, (letter) => letter.toUpperCase())
+    const mixedCase = [...path]
+      .map((letter, index) => (index % 2 ? letter.toUpperCase() : letter))
+      .join('')
+    for (const variant of [
+      path,
+      path + '/',
+      path.toUpperCase(),
+      titleCase,
+      mixedCase,
+      encodeURI(path.toUpperCase()),
+      encodeURI(mixedCase) + '/',
+    ]) {
       const route = match(variant)
       assert.ok(route, 'Missing route for ' + variant)
-      assert.equal(route.dest, target + '/index.html')
+      assert.equal(route.dest, target + '/index.html', variant)
       assert.equal(route.status ?? 200, 200)
       assert.ok(existsSync(new URL(route.dest.slice(1), dist)))
     }
@@ -96,6 +111,7 @@ test('Vercel preserves page routes and returns 404 after checking static files',
     '/about/extra',
     '/assets/missing.js',
     '/nested/missing-page',
+    ...pages.slice(1).flatMap(([path]) => [path + '/extra', path.toUpperCase() + '-extra']),
   ]) {
     assert.equal(match(path), fallback, path)
   }
