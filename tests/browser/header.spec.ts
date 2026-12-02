@@ -154,3 +154,53 @@ test('enlarged header text stays clear of controls and reserves space for the pa
     }
   }
 })
+
+test('header expands gradually instead of jumping to its content height', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    const expandedHeight = await page
+      .locator('header')
+      .evaluate((header) => header.getBoundingClientRect().height)
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }))
+    await expect(page.locator('header .brand-mark')).toBeHidden()
+    const sample = await page.locator('header').evaluate((header) => {
+      const compactHeight = header.getBoundingClientRect().height
+      return new Promise<{ compactHeight: number; intermediateHeight: number }>(
+        (resolve, reject) => {
+          const timer = window.setTimeout(() => {
+            header.removeEventListener('transitionrun', onTransition)
+            reject(new Error('Expected the header expansion transition'))
+          }, 5000)
+          const onTransition = (event: Event) => {
+            if (event.target !== header || (event as TransitionEvent).propertyName !== 'min-height')
+              return
+            window.clearTimeout(timer)
+            header.removeEventListener('transitionrun', onTransition)
+            const animations = header.getAnimations({ subtree: true })
+            for (const animation of animations) {
+              animation.pause()
+              animation.currentTime = Number(animation.effect!.getTiming().duration) * 0.02
+            }
+            const intermediateHeight = header.getBoundingClientRect().height
+            for (const animation of animations) animation.finish()
+            resolve({ compactHeight, intermediateHeight })
+          }
+          header.addEventListener('transitionrun', onTransition)
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        },
+      )
+    })
+    expect(sample.intermediateHeight).toBeGreaterThan(sample.compactHeight + 0.5)
+    expect(sample.intermediateHeight).toBeLessThan(
+      sample.compactHeight + (expandedHeight - sample.compactHeight) * 0.35,
+    )
+    await expect
+      .poll(() =>
+        page.locator('header').evaluate((header) => header.getBoundingClientRect().height),
+      )
+      .toBeCloseTo(expandedHeight, 0)
+  }
+})
