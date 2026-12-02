@@ -70,6 +70,7 @@ export function usePageScrollbar() {
           ? event.clientY - top
           : thumbHeight / 2
       track.setPointerCapture(event.pointerId)
+      track.dataset.pointerFocus = 'true'
       track.focus({ preventScroll: true })
       scrollToPointer(event.clientY)
     }
@@ -80,7 +81,11 @@ export function usePageScrollbar() {
       dragging = false
       reveal()
     }
+    const clearPointerFocus = () => {
+      delete track.dataset.pointerFocus
+    }
     const onKeyDown = (event: KeyboardEvent) => {
+      clearPointerFocus()
       const steps: Record<string, number> = {
         ArrowDown: 40,
         ArrowUp: -40,
@@ -106,6 +111,7 @@ export function usePageScrollbar() {
     track.addEventListener('pointermove', onPointerMove)
     track.addEventListener('lostpointercapture', onPointerUp)
     track.addEventListener('keydown', onKeyDown)
+    track.addEventListener('blur', clearPointerFocus)
     return () => {
       root.classList.remove('overlay-scrollbar-enabled')
       observer.disconnect()
@@ -117,6 +123,7 @@ export function usePageScrollbar() {
       track.removeEventListener('pointermove', onPointerMove)
       track.removeEventListener('lostpointercapture', onPointerUp)
       track.removeEventListener('keydown', onKeyDown)
+      track.removeEventListener('blur', clearPointerFocus)
     }
   }, [])
 

@@ -8,6 +8,9 @@ test('overlay scrollbar preserves width, fades and supports dragging and keyboar
   await page.goto('/')
   const scrollbar = page.getByRole('scrollbar', { name: 'Прокрутка страницы' })
   await expect(scrollbar).toHaveCSS('position', 'fixed')
+  await expect(scrollbar).toHaveCSS('width', '24px')
+  await expect(page.locator('main').getByRole('scrollbar')).toHaveCount(1)
+  await expect(page.locator('.page-scrollbar-thumb')).toHaveCSS('width', '4px')
   expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(1280)
   const initialWidth = await page
     .locator('.header-inner')
@@ -20,12 +23,17 @@ test('overlay scrollbar preserves width, fades and supports dragging and keyboar
     await page.locator('.header-inner').evaluate((el) => el.getBoundingClientRect().width),
   ).toBe(initialWidth)
   const thumb = await page.locator('.page-scrollbar-thumb').boundingBox()
-  await page.mouse.move(1273, thumb!.y + 10)
+  const track = (await scrollbar.boundingBox())!
+  const grabX = track.x + 2
+  await page.mouse.move(grabX, thumb!.y + 10)
   await page.mouse.down()
-  await page.mouse.move(1273, 600, { steps: 6 })
+  await page.mouse.move(grabX, 600, { steps: 6 })
   await page.mouse.up()
+  await expect(scrollbar).toBeFocused()
+  await expect(scrollbar).toHaveCSS('outline-style', 'none')
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
   await scrollbar.press('End')
+  await expect(scrollbar).toHaveCSS('outline-style', 'solid')
   await expect(scrollbar).toHaveAttribute('aria-valuenow', '100')
   const endThumb = await page.locator('.page-scrollbar-thumb').boundingBox()
   const footer = await page.locator('footer').boundingBox()

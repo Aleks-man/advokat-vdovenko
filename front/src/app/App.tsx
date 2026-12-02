@@ -28,9 +28,9 @@ export function App() {
           <Route path={routes.contacts.path} element={<Contacts />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <PageScrollbar />
       </main>
       <Footer />
-      <PageScrollbar />
     </>
   )
 }
