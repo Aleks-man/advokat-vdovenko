@@ -68,3 +68,89 @@ test('header content and hero share exact horizontal edges while scrolling', asy
     }
   }
 })
+
+test('enlarged header text stays clear of controls and reserves space for the page', async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await page.locator('header').evaluate((header) => {
+      const entries = Array.from(header.querySelectorAll<HTMLElement>('*')).map((element) => {
+        const style = getComputedStyle(element)
+        return {
+          element,
+          fontSize: parseFloat(style.fontSize),
+          lineHeight: parseFloat(style.lineHeight),
+        }
+      })
+      for (const { element, fontSize, lineHeight } of entries) {
+        element.style.fontSize = fontSize * 2 + 'px'
+        if (Number.isFinite(lineHeight)) element.style.lineHeight = lineHeight * 2 + 'px'
+      }
+    })
+    await expect
+      .poll(() =>
+        page
+          .locator('.header-space')
+          .evaluate(
+            (space) =>
+              space.getBoundingClientRect().height >=
+              space.querySelector('.brand')!.getBoundingClientRect().height,
+          ),
+      )
+      .toBe(true)
+    for (const top of [0, 500, 0]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top)
+      if (top) await expect(page.locator('header')).toHaveClass(/header--compact/)
+      else await expect(page.locator('header')).not.toHaveClass(/header--compact/)
+      await expect
+        .poll(() =>
+          page.locator('header').evaluate((header) => {
+            const compact = header.classList.contains('header--compact')
+            const name = header
+              .querySelector(compact ? '.header-compact-name' : '.brand-name')!
+              .getBoundingClientRect()
+            const brand = header.querySelector('.brand')!.getBoundingClientRect()
+            const bounds = header.getBoundingClientRect()
+            const controls = Array.from(
+              header.querySelectorAll<HTMLElement>('.header-contact, .menu-toggle'),
+            )
+              .filter((element) => element.checkVisibility())
+              .map((element) => element.getBoundingClientRect())
+            return (
+              name.right <= brand.right + 1 &&
+              name.top >= bounds.top &&
+              name.bottom <= bounds.bottom &&
+              controls.every((control) => name.right <= control.left && control.right <= innerWidth)
+            )
+          }),
+        )
+        .toBe(true)
+      if (!top) {
+        await expect
+          .poll(() =>
+            page
+              .locator('.header-space')
+              .evaluate(
+                (space) =>
+                  space.getBoundingClientRect().height >=
+                  space.querySelector('header')!.getBoundingClientRect().height - 1,
+              ),
+          )
+          .toBe(true)
+      }
+    }
+    if (width <= 720) {
+      await page.locator('.menu-toggle').click()
+      const lastLink = page.locator('.navigation-links a').last()
+      await lastLink.scrollIntoViewIfNeeded()
+      await expect(lastLink).toBeInViewport()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.menu-toggle')).toBeFocused()
+    }
+  }
+})

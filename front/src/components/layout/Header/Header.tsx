@@ -6,12 +6,14 @@ import { Brand } from '@/components/Brand/Brand'
 import { contactLinks } from '@/data/contacts'
 import { useCompactHeader } from './hooks/useCompactHeader'
 import { useMobileMenu } from './hooks/useMobileMenu'
+import { useHeaderHeight } from './hooks/useHeaderHeight'
 import './Header.css'
 export function Header() {
   const { open, buttonRef, navigationRef, close, toggle } = useMobileMenu()
   const compact = useCompactHeader()
+  const spaceRef = useHeaderHeight(compact)
   return (
-    <div className="header-space">
+    <div ref={spaceRef} className="header-space">
       <header className={`header${compact ? ' header--compact' : ''}`}>
         <div className="header-inner container">
           <Brand onClick={close}>

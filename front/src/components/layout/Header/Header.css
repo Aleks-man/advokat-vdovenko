@@ -1,10 +1,11 @@
 .header-space {
   --header-height: 108px;
   --header-compact-height: 68px;
-  height: var(--header-height);
+  height: var(--header-expanded-height, var(--header-height));
 }
 .header {
-  --header-row-height: var(--header-height);
+  --header-base-height: var(--header-height);
+  --header-row-height: max(var(--header-base-height), var(--header-content-height, 0px));
   color: var(--on-dark);
   gap: 24px;
   min-height: var(--header-row-height);
@@ -74,12 +75,16 @@
   pointer-events: none;
 }
 .header--compact {
-  --header-row-height: var(--header-compact-height);
+  --header-base-height: var(--header-compact-height);
   --header-inset: 24px;
 }
 .header-inner > .brand {
   position: relative;
+  flex-wrap: wrap;
   width: 260px;
+  max-width: 100%;
+  min-width: 0;
+  padding-block: 8px;
   transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .header .brand-mark {
@@ -95,8 +100,11 @@
   color: var(--on-dark-muted);
 }
 .header .brand-name {
-  flex-shrink: 0;
-  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  white-space: normal;
   opacity: 1;
   transform: translateX(0);
   transition:
@@ -110,7 +118,8 @@
   font-family: var(--heading);
   font-size: 20px;
   line-height: 1.2;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
   opacity: 0;
   transform: translate(10px, -50%);
   pointer-events: none;
@@ -131,6 +140,7 @@
   width: 230px;
 }
 .header--compact .brand-mark {
+  position: absolute;
   visibility: hidden;
   opacity: 0;
   transform: scale(0.85);
@@ -140,13 +150,15 @@
     visibility 0s 0.36s;
 }
 .header--compact .brand-name {
+  position: absolute;
   opacity: 0;
   transform: translateX(-8px);
   pointer-events: none;
 }
 .header--compact .header-compact-name {
+  position: static;
   opacity: 1;
-  transform: translate(0, -50%);
+  transform: none;
 }
 @media (max-width: 720px) {
   .header-space {
@@ -160,7 +172,7 @@
   .header-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-rows: var(--header-row-height) auto;
+    grid-template-rows: minmax(var(--header-row-height), auto) auto;
     gap: 0 12px;
     transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   }
