@@ -19,6 +19,7 @@
     "test:metadata": "node --test tests/metadata/pages.test.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.64.1",
     "concurrently": "^9.2.1",
