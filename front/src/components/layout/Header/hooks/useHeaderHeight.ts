@@ -18,6 +18,13 @@ export function useHeaderHeight(compact: boolean) {
         Math.max(brand.getBoundingClientRect().height, navigationHeight),
       )
       header.style.setProperty('--header-content-height', contentHeight + 'px')
+      const minimumRowHeight = parseFloat(
+        getComputedStyle(header).getPropertyValue('--header-base-height'),
+      )
+      document.documentElement.style.setProperty(
+        '--header-scroll-offset',
+        Math.max(88, Math.max(minimumRowHeight, contentHeight) + 20) + 'px',
+      )
       if (!compact) {
         const minimumHeight = parseFloat(
           getComputedStyle(space).getPropertyValue('--header-height'),
@@ -36,6 +43,7 @@ export function useHeaderHeight(compact: boolean) {
     window.addEventListener('resize', update)
     return () => {
       observer.disconnect()
+      document.documentElement.style.removeProperty('--header-scroll-offset')
       window.removeEventListener('resize', update)
     }
   }, [compact])
