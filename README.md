@@ -55,6 +55,7 @@ npm run dev
 
 Браузерные тесты — в `tests/browser/`. Установка тестовых браузеров: `npx playwright install chrome firefox webkit`.
 `npm run test:browser` запускает все три браузера. Один браузер: `npm run test:browser -- --project=chrome` (или `firefox`, `webkit`).
+Готовая сборка в браузере: `npm run test:preview` — собирает фронтенд и запускает проверки через `vite preview` на порту 4173. Эти проверки также запускаются в CI.
 Только доступность: `npm run test:browser -- tests/browser/accessibility.spec.ts`. Для одного браузера добавить `--project=chrome`.
 WebKit проверяет тот же движок, что использует Safari, но не заменяет проверку в настоящем Safari.
 В WebKit на Windows пропускается проверка первого Tab: тестовый браузер не переводит фокус на ссылки. Активация ссылки перехода к содержимому проверяется; в CI на Linux проверка Tab включена.

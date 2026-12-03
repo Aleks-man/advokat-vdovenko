@@ -16,7 +16,8 @@
     "test:browser": "playwright test",
     "typecheck:browser": "tsc --project tests/browser/tsconfig.json",
     "lint": "eslint front/src --max-warnings 0",
-    "test:metadata": "node --test tests/metadata/pages.test.mjs"
+    "test:metadata": "node --test tests/metadata/pages.test.mjs",
+    "test:preview": "playwright test --config=playwright.preview.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

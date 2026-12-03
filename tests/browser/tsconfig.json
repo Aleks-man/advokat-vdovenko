@@ -11,5 +11,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["./**/*.ts", "../../playwright.config.ts"]
+  "include": [
+    "./**/*.ts",
+    "../../playwright.config.ts",
+    "../preview/**/*.ts",
+    "../../playwright.preview.config.ts"
+  ]
 }

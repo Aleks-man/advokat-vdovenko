@@ -82,6 +82,9 @@ jobs:
       - name: Run browser tests
         run: npm run test:browser -- --project=${{ matrix.browser }}
 
+      - name: Check production build in browser
+        run: npm run test:preview -- --project=${{ matrix.browser }}
+
       - name: Upload browser failure report
         if: failure()
         uses: actions/upload-artifact@v5
