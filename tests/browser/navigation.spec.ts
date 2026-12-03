@@ -97,3 +97,61 @@ test('mobile menu dismisses outside and with Escape, and resets after desktop re
     await expect(nav).toBeHidden()
   }
 })
+
+test('mobile menu closes when focus leaves and keeps the new focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const toggle = page.locator('.menu-toggle')
+  const nav = page.locator('#main-navigation')
+  const brand = page.locator('header .brand')
+  const contentLink = page.locator('main a').first()
+
+  await toggle.click()
+  await nav.locator('a').first().focus()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await nav.locator('a').last().focus()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await contentLink.focus()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(contentLink).toBeFocused()
+
+  await toggle.click()
+  await nav.locator('a').first().focus()
+  await toggle.focus()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await brand.focus()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(brand).toBeFocused()
+})
+
+test('mobile menu follows Tab and Shift+Tab out of navigation', async ({ page, browserName }) => {
+  test.skip(
+    browserName === 'webkit' && process.platform === 'win32',
+    'WebKit on Windows skips links during Tab navigation',
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const toggle = page.locator('.menu-toggle')
+  const nav = page.locator('#main-navigation')
+
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(nav.locator('a').first()).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Shift+Tab')
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('header .brand')).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await nav.locator('a').last().focus()
+  await page.keyboard.press('Tab')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('.header-contact')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('main a').first()).toBeFocused()
+})

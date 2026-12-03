@@ -8,7 +8,7 @@ export function useMobileMenu() {
   useEffect(() => {
     if (!open) return
 
-    const onPointerDown = (event: PointerEvent) => {
+    const onOutsideInteraction = (event: Event) => {
       if (!(event.target instanceof Node)) return
       if (
         navigationRef.current?.contains(event.target) ||
@@ -24,10 +24,12 @@ export function useMobileMenu() {
       buttonRef.current?.focus()
     }
 
-    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('pointerdown', onOutsideInteraction)
+    document.addEventListener('focusin', onOutsideInteraction)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerdown', onOutsideInteraction)
+      document.removeEventListener('focusin', onOutsideInteraction)
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
