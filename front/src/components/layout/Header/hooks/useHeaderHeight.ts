@@ -9,6 +9,7 @@ export function useHeaderHeight(compact: boolean) {
     const brand = header?.querySelector<HTMLElement>('.brand')
     if (!space || !header || !brand) return
 
+    let frame = 0
     const navigation = header.querySelector<HTMLElement>('.navigation')
     const update = () => {
       const navigationHeight = window.matchMedia('(min-width: 721px)').matches
@@ -37,12 +38,16 @@ export function useHeaderHeight(compact: boolean) {
     }
 
     update()
-    const observer = new ResizeObserver(update)
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    })
     observer.observe(brand)
     if (navigation) observer.observe(navigation)
     window.addEventListener('resize', update)
     return () => {
       observer.disconnect()
+      cancelAnimationFrame(frame)
       document.documentElement.style.removeProperty('--header-scroll-offset')
       window.removeEventListener('resize', update)
     }
