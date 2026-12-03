@@ -51,12 +51,15 @@ npm run dev
 | `npm run format:check` | Форматирование                      |
 | `npm run format`       | Исправляет форматирование           |
 
+Зависимости, включая инструменты разработки: `npm audit --audit-level=high --include=dev`. Высокие и критические уязвимости завершают проверку с ошибкой.
+
 Браузерные тесты — в `tests/browser/`. Установка тестовых браузеров: `npx playwright install chrome firefox webkit`.
 `npm run test:browser` запускает все три браузера. Один браузер: `npm run test:browser -- --project=chrome` (или `firefox`, `webkit`).
+Только доступность: `npm run test:browser -- tests/browser/accessibility.spec.ts`. Для одного браузера добавить `--project=chrome`.
 WebKit проверяет тот же движок, что использует Safari, но не заменяет проверку в настоящем Safari.
 В WebKit на Windows пропускается проверка первого Tab: тестовый браузер не переводит фокус на ссылки. Активация ссылки перехода к содержимому проверяется; в CI на Linux проверка Tab включена.
 Свежие скриншоты тестов — в `artifacts/current/<браузер>/`, старые варианты — в `artifacts/archive/`. Отчёты и трассировки — в `playwright-report/` и `test-results/`. Эти папки не коммитятся.
-CI — `.github/workflows/ci.yml`: проверки при push и pull request, браузеры проверяются отдельными заданиями, отчёты об ошибках хранятся 7 дней.
+CI — `.github/workflows/ci.yml`: проверки при push и pull request, включая аудит зависимостей. Браузеры проверяются отдельными заданиями, отчёты об ошибках хранятся 7 дней.
 
 ## Бэкенд
 
