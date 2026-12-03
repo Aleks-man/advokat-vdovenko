@@ -87,3 +87,31 @@ for (const width of [320, 390, 1280]) {
     }
   })
 }
+
+test('keyboard anchor navigation continues from the selected section', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(routes.practice.path)
+    await page.evaluate(() => document.fonts.ready)
+    const link = page.locator('.practice-stage-nav a[href$="#stage-03"]')
+    await link.focus()
+    await page.keyboard.press('Enter')
+    const heading = page.locator('#stage-03 h2')
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    await expectHeadingBelowHeader(page, 'stage-03')
+    await page.keyboard.press('Tab')
+    await expect(page.locator('.useful-materials button').first()).toBeFocused()
+    await link.focus()
+    await page.keyboard.press('Enter')
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+
+    await page.goto(routes.practice.path)
+    await link.click()
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveCSS('outline-style', 'none')
+    await expectHeadingBelowHeader(page, 'stage-03')
+  }
+})

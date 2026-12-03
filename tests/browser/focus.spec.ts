@@ -52,3 +52,18 @@ test('keyboard page navigation focuses the main content on desktop and mobile', 
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   }
 })
+
+test('keyboard material links focus the opened note', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await page.locator('.materials-preview-link').first().focus()
+    await page.keyboard.press('Enter')
+    const note = page.locator('#material-first-conversation')
+    await expect(note.locator('h3')).toBeFocused()
+    await expect(note.getByRole('region')).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(note.getByRole('button')).toBeFocused()
+  }
+})
