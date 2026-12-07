@@ -54,6 +54,20 @@
   min-height: 44px;
   padding-block: 4px;
 }
+.contact-detail .contact-address {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.contact-address span {
+  min-width: 0;
+}
+.contact-address svg {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 5px;
+  color: var(--accent-text);
+}
 .contact-value[href]:hover {
   color: var(--accent-text);
 }

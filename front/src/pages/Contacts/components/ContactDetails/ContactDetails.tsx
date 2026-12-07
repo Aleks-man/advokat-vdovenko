@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { site } from '@/data/site'
 import { contactLinks } from '@/data/contacts'
 import { MessengerLinks } from '@/components/contact/MessengerLinks/MessengerLinks'
@@ -44,7 +44,10 @@ export function ContactDetails() {
             rel="noopener noreferrer"
             title="Открыть адрес в Яндекс Картах"
           >
-            {site.city}, {site.address}
+            <span>
+              {site.city}, {site.address}
+            </span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <small>Принимаю по предварительной записи</small>
         </div>

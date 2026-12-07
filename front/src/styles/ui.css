@@ -46,6 +46,13 @@
   border-bottom: 1px solid var(--ink);
   font-size: var(--text-size);
   font-weight: 500;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.text-link:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 .section-intro {
